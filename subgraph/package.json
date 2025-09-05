@@ -1,0 +1,22 @@
+{
+  "name": "@somniswap/subgraph",
+  "version": "1.0.0",
+  "description": "SomniSwap subgraph for indexing DEX data",
+  "scripts": {
+    "build": "graph build",
+    "codegen": "graph codegen",
+    "deploy": "graph deploy --node https://api.thegraph.com/deploy/ --ipfs https://api.thegraph.com/ipfs/ somniswap/somniswap-v1",
+    "deploy:local": "graph deploy --node http://localhost:8020/ --ipfs http://localhost:5001 somniswap/somniswap-v1",
+    "create:local": "graph create --node http://localhost:8020/ somniswap/somniswap-v1",
+    "remove:local": "graph remove --node http://localhost:8020/ somniswap/somniswap-v1",
+    "test": "graph test",
+    "clean": "rm -rf build/ generated/"
+  },
+  "dependencies": {
+    "@graphprotocol/graph-cli": "0.56.0",
+    "@graphprotocol/graph-ts": "0.30.0"
+  },
+  "devDependencies": {
+    "matchstick-as": "0.5.0"
+  }
+}

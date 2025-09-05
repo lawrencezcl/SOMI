@@ -1,0 +1,228 @@
+type Factory @entity {
+  id: Bytes! # Factory address
+  totalPairs: BigInt!
+  totalVolume: BigDecimal!
+  totalVolumeUSD: BigDecimal!
+  totalLiquidity: BigDecimal!
+  totalLiquidityUSD: BigDecimal!
+  totalFees: BigDecimal!
+  totalFeesUSD: BigDecimal!
+  pairCount: BigInt!
+  txCount: BigInt!
+  pairs: [Pool!]! @derivedFrom(field: "factory")
+}
+
+type Token @entity {
+  id: Bytes! # Token address
+  symbol: String!
+  name: String!
+  decimals: BigInt!
+  totalSupply: BigInt!
+  tradeVolume: BigDecimal!
+  tradeVolumeUSD: BigDecimal!
+  txCount: BigInt!
+  pools: [Pool!]! @derivedFrom(field: "tokens")
+  derivedETH: BigDecimal # Price in terms of ETH
+  derivedUSD: BigDecimal # Price in USD
+}
+
+type Pool @entity {
+  id: Bytes! # Pool address
+  token0: Token!
+  token1: Token!
+  isStable: Boolean!
+  fee: BigInt!
+  amplification: BigInt
+  factory: Factory!
+  reserve0: BigDecimal!
+  reserve1: BigDecimal!
+  totalSupply: BigDecimal!
+  reserveETH: BigDecimal!
+  reserveUSD: BigDecimal!
+  trackedReserveETH: BigDecimal!
+  token0Price: BigDecimal!
+  token1Price: BigDecimal!
+  volumeToken0: BigDecimal!
+  volumeToken1: BigDecimal!
+  volumeUSD: BigDecimal!
+  untrackedVolumeUSD: BigDecimal!
+  txCount: BigInt!
+  liquidityProviderCount: BigInt!
+  createdAtTimestamp: BigInt!
+  createdAtBlockNumber: BigInt!
+  tokens: [Token!]!
+  swaps: [Swap!]! @derivedFrom(field: "pool")
+  mints: [Mint!]! @derivedFrom(field: "pool")
+  burns: [Burn!]! @derivedFrom(field: "pool")
+}
+
+type User @entity {
+  id: Bytes! # User address
+  liquidityPositions: [LiquidityPosition!]! @derivedFrom(field: "user")
+  farmPositions: [FarmPosition!]! @derivedFrom(field: "user")
+  swaps: [Swap!]! @derivedFrom(field: "user")
+  txCount: BigInt!
+  totalValueSwapped: BigDecimal!
+  totalValueSwappedUSD: BigDecimal!
+}
+
+type LiquidityPosition @entity {
+  id: Bytes! # User address + Pool address
+  user: User!
+  pool: Pool!
+  liquidityTokenBalance: BigDecimal!
+  historicalSnapshots: [LiquidityPositionSnapshot!]! @derivedFrom(field: "liquidityPosition")
+}
+
+type LiquidityPositionSnapshot @entity {
+  id: Bytes! # Position id + timestamp
+  liquidityPosition: LiquidityPosition!
+  timestamp: BigInt!
+  block: BigInt!
+  user: User!
+  pool: Pool!
+  token0PriceUSD: BigDecimal!
+  token1PriceUSD: BigDecimal!
+  reserve0: BigDecimal!
+  reserve1: BigDecimal!
+  reserveUSD: BigDecimal!
+  liquidityTokenTotalSupply: BigDecimal!
+  liquidityTokenBalance: BigDecimal!
+}
+
+type Farm @entity {
+  id: Bytes! # MasterChef address + Pool ID
+  pid: BigInt!
+  pool: Pool!
+  allocPoint: BigInt!
+  totalStaked: BigDecimal!
+  rewardRate: BigDecimal!
+  apr: BigDecimal
+  totalValueStaked: BigDecimal!
+  totalValueStakedUSD: BigDecimal!
+  userCount: BigInt!
+  positions: [FarmPosition!]! @derivedFrom(field: "farm")
+}
+
+type FarmPosition @entity {
+  id: Bytes! # User address + Farm ID
+  user: User!
+  farm: Farm!
+  stakedAmount: BigDecimal!
+  pendingRewards: BigDecimal!
+  totalRewardsEarned: BigDecimal!
+  totalRewardsEarnedUSD: BigDecimal!
+}
+
+type Transaction @entity {
+  id: Bytes! # Transaction hash
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  gasUsed: BigInt!
+  gasPrice: BigInt!
+  user: User!
+  swaps: [Swap!]! @derivedFrom(field: "transaction")
+  mints: [Mint!]! @derivedFrom(field: "transaction")
+  burns: [Burn!]! @derivedFrom(field: "transaction")
+}
+
+type Swap @entity {
+  id: Bytes! # Transaction hash + log index
+  transaction: Transaction!
+  timestamp: BigInt!
+  pool: Pool!
+  token0: Token!
+  token1: Token!
+  sender: Bytes!
+  user: User!
+  amount0In: BigDecimal!
+  amount1In: BigDecimal!
+  amount0Out: BigDecimal!
+  amount1Out: BigDecimal!
+  amountUSD: BigDecimal!
+  priceImpact: BigDecimal
+  to: Bytes!
+  logIndex: BigInt
+}
+
+type Mint @entity {
+  id: Bytes! # Transaction hash + log index
+  transaction: Transaction!
+  timestamp: BigInt!
+  pool: Pool!
+  token0: Token!
+  token1: Token!
+  sender: Bytes!
+  user: User!
+  amount0: BigDecimal!
+  amount1: BigDecimal!
+  amountUSD: BigDecimal!
+  liquidity: BigDecimal!
+  to: Bytes!
+  logIndex: BigInt
+}
+
+type Burn @entity {
+  id: Bytes! # Transaction hash + log index
+  transaction: Transaction!
+  timestamp: BigInt!
+  pool: Pool!
+  token0: Token!
+  token1: Token!
+  sender: Bytes!
+  user: User!
+  amount0: BigDecimal!
+  amount1: BigDecimal!
+  amountUSD: BigDecimal!
+  liquidity: BigDecimal!
+  to: Bytes!
+  logIndex: BigInt
+}
+
+# Daily aggregated data
+type DayData @entity {
+  id: Bytes! # timestamp / 86400
+  date: Int!
+  dailyVolumeETH: BigDecimal!
+  dailyVolumeUSD: BigDecimal!
+  dailyVolumeUntracked: BigDecimal!
+  totalVolumeETH: BigDecimal!
+  totalLiquidityETH: BigDecimal!
+  totalVolumeUSD: BigDecimal!
+  totalLiquidityUSD: BigDecimal!
+  maxStored: Int!
+  mostLiquidTokens: [TokenDayData!]!
+  txCount: BigInt!
+}
+
+type PoolDayData @entity {
+  id: Bytes! # Pool address + timestamp / 86400
+  date: Int!
+  pool: Pool!
+  token0: Token!
+  token1: Token!
+  reserve0: BigDecimal!
+  reserve1: BigDecimal!
+  totalSupply: BigDecimal!
+  reserveUSD: BigDecimal!
+  dailyVolumeToken0: BigDecimal!
+  dailyVolumeToken1: BigDecimal!
+  dailyVolumeUSD: BigDecimal!
+  dailyTxns: BigInt!
+}
+
+type TokenDayData @entity {
+  id: Bytes! # Token address + timestamp / 86400
+  date: Int!
+  token: Token!
+  dailyVolumeToken: BigDecimal!
+  dailyVolumeETH: BigDecimal!
+  dailyVolumeUSD: BigDecimal!
+  dailyTxns: BigInt!
+  totalLiquidityToken: BigDecimal!
+  totalLiquidityETH: BigDecimal!
+  totalLiquidityUSD: BigDecimal!
+  priceUSD: BigDecimal!
+  maxStored: Int!
+  mostLiquidPools: [PoolDayData!]!
+}

@@ -1,0 +1,40 @@
+{
+  "name": "@somniswap/contracts",
+  "version": "1.0.0",
+  "description": "SomniSwap smart contracts",
+  "scripts": {
+    "build": "hardhat compile && forge build",
+    "test": "forge test",
+    "test:hardhat": "hardhat test",
+    "test:coverage": "forge coverage",
+    "deploy:testnet": "hardhat deploy --network somnia-testnet",
+    "deploy:mainnet": "hardhat deploy --network somnia-mainnet",
+    "deploy:local": "hardhat deploy --network localhost",
+    "verify:testnet": "hardhat verify --network somnia-testnet",
+    "verify:mainnet": "hardhat verify --network somnia-mainnet",
+    "size": "hardhat size-contracts",
+    "lint": "solhint 'src/**/*.sol'",
+    "lint:fix": "solhint 'src/**/*.sol' --fix",
+    "clean": "hardhat clean && forge clean",
+    "node": "hardhat node --hostname 0.0.0.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-foundry": "^1.1.1",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@openzeppelin/contracts": "^5.0.1",
+    "@openzeppelin/contracts-upgradeable": "^5.0.1",
+    "hardhat": "^2.19.4",
+    "hardhat-contract-sizer": "^2.10.0",
+    "hardhat-deploy": "^0.11.45",
+    "hardhat-gas-reporter": "^1.0.9",
+    "solhint": "^4.1.1",
+    "solidity-coverage": "^0.8.5"
+  },
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

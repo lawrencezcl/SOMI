@@ -1,0 +1,43 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+cache_path = "cache_foundry"
+
+# Optimizer settings
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+
+# Solidity version
+solc = "0.8.24"
+
+# Testing
+verbosity = 2
+fuzz = { runs = 1000 }
+
+# Formatting
+line_length = 100
+tab_width = 4
+bracket_spacing = true
+
+# Remappings
+remappings = [
+    "@openzeppelin/=lib/openzeppelin-contracts/",
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+    "forge-std/=lib/forge-std/src/",
+    "ds-test/=lib/ds-test/src/"
+]
+
+# Gas reports
+gas_reports = ["*"]
+
+[rpc_endpoints]
+somnia_testnet = "${SOMNIA_TESTNET_RPC}"
+somnia_mainnet = "${SOMNIA_MAINNET_RPC}"
+
+[etherscan]
+somnia_testnet = { key = "${SOMNIA_API_KEY}", url = "https://testnet-explorer.somnia.network/api" }
+somnia_mainnet = { key = "${SOMNIA_API_KEY}", url = "https://explorer.somnia.network/api" }
