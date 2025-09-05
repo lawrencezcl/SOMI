@@ -1,0 +1,5 @@
+packages:
+  - 'contracts'
+  - 'app'
+  - 'subgraph'
+  - 'packages/*'
